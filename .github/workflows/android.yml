@@ -22,11 +22,12 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: bash tools/ensure-sdk.sh
-      - run: gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - run: gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:lintRelease :app:assembleRelease
       - name: Check setup scripts
         run: |
           bash -n tools/setup-termux.sh
           python3 -m py_compile tools/verify-apk.py
+          python3 tools/test-signing-setup.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
