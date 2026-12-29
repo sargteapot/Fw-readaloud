@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+def code = (findProperty('fwBuild') ?: '1').toInteger()
+def version = findProperty('fwVersion') ?: '0.1.0-alpha'
+def signer = findProperty('fwSigner') ?: ''
+if (!(signer == '' || signer ==~ /[a-f0-9]{64}/)) throw new GradleException('Invalid signer pin')
+android {
+    namespace 'nz.co.fordwalls.readaloud'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'nz.co.fordwalls.readaloud'
+        minSdk 26
+        targetSdk 35
+        versionCode code
+        versionName version
+        buildConfigField 'String', 'SIGNER_SHA256', '"' + signer + '"'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; disable 'HardcodedText', 'SetTextI18n', 'ObsoleteSdkInt', 'UnusedResources' }
+}
+dependencies { testImplementation 'junit:junit:4.13.2' }
