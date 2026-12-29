@@ -6,7 +6,9 @@
   "packageName": "nz.co.fordwalls.readaloud",
   "status": "experimental",
   "description": "Paste or type text and listen using your phone’s text-to-speech voice. Saved draft, long passages, pause, resume, stop and background playback. Voice downloads determine offline availability.",
-  "categories": ["utilities"],
+  "categories": [
+    "utilities"
+  ],
   "iconPath": "artwork/readaloud.png",
-  "certificateSha256": "SET_BY_PRIVATE_SIGNING_SETUP"
+  "certificateSha256": "d2c1db7aa6e8a508236f1c028298c72f403aafa30ac5a5072b564cf524387de5"
 }
