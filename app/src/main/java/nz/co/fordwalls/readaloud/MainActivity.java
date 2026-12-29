@@ -40,7 +40,7 @@ public final class MainActivity extends Activity {
         TextView brand = label("FORD WALLS", 12, 0xFFE4BC75); brand.setLetterSpacing(0.16f); root.addView(brand);
         TextView title = label("Read Aloud", 32, Color.WHITE); title.setTypeface(Typeface.DEFAULT, Typeface.BOLD); root.addView(title);
         TextView subtitle = label("A place for your words. A voice to read them.", 15, 0xFFADB9CE); subtitle.setPadding(0,dp(5),0,dp(18)); root.addView(subtitle);
-        input = new EditText(this); input.setId(101); input.setHint("Type or paste your text here…"); input.setTextColor(Color.WHITE); input.setHintTextColor(0xFF91A0B8); input.setTextSize(19);
+        input = new EditText(this); input.setId(R.id.draft); input.setHint("Type or paste your text here…"); input.setTextColor(Color.WHITE); input.setHintTextColor(0xFF91A0B8); input.setTextSize(19);
         input.setGravity(Gravity.TOP | Gravity.START); input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setPadding(dp(16), dp(16), dp(16), dp(16)); input.setBackground(box(0xFF141F32, 0xFF2B3D56)); input.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         input.setText(prefs.getString("draft", "")); root.addView(input, new LinearLayout.LayoutParams(-1,0,1));

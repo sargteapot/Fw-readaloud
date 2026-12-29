@@ -139,7 +139,6 @@ public final class ReaderService extends Service {
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", command(STOP, 2)).build();
     }
     private void ensureForeground() {
-        if (foreground) return;
         if (Build.VERSION.SDK_INT >= 29) startForeground(1, notification(), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(1, notification());
         foreground = true;
@@ -147,7 +146,9 @@ public final class ReaderService extends Service {
     private void changed() {
         if (media != null) media.setPlaybackState(new PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_STOP | PlaybackState.ACTION_PLAY_PAUSE)
             .setState(playing ? PlaybackState.STATE_PLAYING : paused ? PlaybackState.STATE_PAUSED : PlaybackState.STATE_STOPPED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, playing ? 1 : 0).build());
-        if (foreground) ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).notify(1, notification());
+        // MediaStyle playback notifications are exempt from POST_NOTIFICATIONS.
+        // Updating through the foreground-service API also works if notification permission is denied.
+        if (foreground) ensureForeground();
         if (listener != null) listener.run();
     }
     @Override public void onDestroy() {
