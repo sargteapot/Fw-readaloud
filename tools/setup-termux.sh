@@ -7,9 +7,9 @@ dir="$HOME/.fw-signing/readaloud"
 trap 'unset GH_TOKEN FW_READALOUD_PASS' EXIT
 if command -v pkg >/dev/null; then
   export DEBIAN_FRONTEND=noninteractive
-  pkg install -y -o Dpkg::Options::=--force-confold gh openjdk-21 apksigner openssl-tool python curl coreutils
+  pkg install -y -o Dpkg::Options::=--force-confold gh openjdk-21 openssl-tool python curl coreutils
 fi
-for cmd in gh keytool openssl python3 curl base64 sha256sum apksigner; do
+for cmd in gh keytool openssl python3 curl base64; do
   command -v "$cmd" >/dev/null || { echo "Missing required tool: $cmd"; exit 1; }
 done
 if ! gh auth status >/dev/null 2>&1; then
@@ -72,39 +72,14 @@ body={'message':'Activate permanent Read Aloud signing identity','sha':row['sha'
 PY
 if [ "$(cat "$tmp/changed")" = yes ]; then
   gh api --method PUT "repos/$repo/contents/fw-app.json" --input "$tmp/request.json" --jq '.commit.sha'
-else
-  gh workflow run android.yml --repo "$repo" --ref main
 fi
-# Track a build for the exact current source revision; never download a stale release.
-head=$(gh api "repos/$repo/git/ref/heads/main" --jq '.object.sha')
-echo 'Waiting for the signed build to appear…'
-run=''
-for attempt in $(seq 1 36); do
-  run=$(gh run list --repo "$repo" --workflow android.yml --commit "$head" --limit 10 --json databaseId,event --jq '[.[] | select(.event != "pull_request")][0].databaseId // empty')
-  [ -z "$run" ] || break
-  sleep 5
-done
-[ -n "$run" ] || { echo "Build did not appear. Check https://github.com/$repo/actions"; exit 1; }
-gh run watch "$run" --repo "$repo" --exit-status --interval 10
-number=$(gh api "repos/$repo/actions/runs/$run" --jq '.run_number')
-tag="v0.1.$((number - 1))-alpha"
-out="$HOME/FW-ReadAloud"
-mkdir -p "$out"
-apk="FW-ReadAloud-$number.apk"
-gh release download "$tag" --repo "$repo" --pattern "$apk" --pattern "$apk.sha256" --dir "$out" --clobber
-(cd "$out"; sha256sum -c "$apk.sha256")
-# Fetch the verifier at the exact built revision, and verify the APK signer independently.
-curl --fail --silent --show-error --location "https://raw.githubusercontent.com/$repo/$head/tools/verify-apk.py" -o "$tmp/verify-apk.py"
-python3 "$tmp/verify-apk.py" "$out/$apk" "$pin"
+# Back up only existing local signing files. This does not download or open an APK.
+if [ -s "$dir/readaloud.p12" ] && [ -s "$dir/key-password" ]; then
+  gh api "repos/$repo/contents/tools/save-signing-backup.py" --jq .content | base64 -d > "$tmp/save-signing-backup.py"
+  python3 "$tmp/save-signing-backup.py" --source "$dir"
+else
+  echo 'Signing is configured in GitHub. No original private key is present on this phone to back up.'
+  echo 'GitHub signing secrets cannot be downloaded. Recover the original phone backup if needed.'
+fi
 rm -rf "$tmp"
-echo "Signed app ready: $out/$apk"
-# A catalogue publish is optional if this token has Hub Actions access; the normal scan also discovers it.
-if gh workflow run publish-catalogue.yml --repo sargteapot/Fw-hubapp --ref main >/dev/null 2>&1; then
-  echo 'FW catalogue refresh requested.'
-else
-  echo 'The FW catalogue will pick up this signed release on its normal scan.'
-fi
-if command -v termux-open >/dev/null; then
-  termux-open --view --content-type application/vnd.android.package-archive "$out/$apk"
-fi
-echo 'Android may ask you to confirm installation. Future updates are built in under Options.'
+echo 'Signing configuration saved. Install the app manually from FW Hub or its release page when ready.'

@@ -26,8 +26,9 @@ jobs:
       - name: Check setup scripts
         run: |
           bash -n tools/setup-termux.sh
-          python3 -m py_compile tools/verify-apk.py
+          python3 -m py_compile tools/verify-apk.py tools/save-signing-backup.py
           python3 tools/test-signing-setup.py
+          python3 tools/test-signing-backup.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

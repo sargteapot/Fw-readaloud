@@ -13,21 +13,32 @@ A small Android text reader. Open it, type or paste a passage, and press **Read*
 
 Android 8 or newer; target SDK 35. Native Java with system UI and speech APIs; no app runtime dependencies.
 
-## First signed installation from Termux
+## Signing setup and backup from Termux
 
 Run this in Termux (the final chat command is pinned to its reviewed source revision):
 
 ```bash
-pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/sargteapot/Fw-readaloud/main/tools/setup-termux.sh -o "$TMPDIR/fw-readaloud-setup.sh" && bash "$TMPDIR/fw-readaloud-setup.sh"
+pkg install -y -o Dpkg::Options::=--force-confold curl && curl -fsSL https://raw.githubusercontent.com/sargteapot/Fw-readaloud/main/tools/setup-termux.sh -o "$TMPDIR/fw-readaloud-setup.sh" && bash "$TMPDIR/fw-readaloud-setup.sh"
 ```
 
-If already signed into GitHub CLI, there is no additional sign-in. Otherwise paste a GitHub personal access token once at the hidden prompt in Termux. Do not paste tokens in chat. A classic token needs `repo` and `workflow`; a fine-grained token needs this repository's Contents, Actions, Secrets and Variables read/write access plus repository metadata. Optional immediate Hub catalogue refresh additionally needs Actions write access on `Fw-hubapp`; without that the normal discovery scan handles it.
+If already signed into GitHub CLI, there is no additional sign-in. Otherwise paste a GitHub personal access token once at the hidden prompt in Termux. Do not paste tokens in chat. A classic token needs `repo` and `workflow`; a fine-grained token needs this repository's Contents, Actions, Secrets and Variables read/write access plus repository metadata.
 
-The script installs its tools, generates a dedicated permanent PKCS12 signing identity automatically, stores the encrypted-at-rest GitHub Actions secrets, publishes its public certificate pin, starts/tracks the exact source build, downloads the signed release, verifies its checksum and Android signature, and opens it for installation. Android still requires installation approval and may require allowing installs from Termux. The token is held only for the script process when entered at its prompt.
+The script installs its tools, generates or reuses the dedicated permanent PKCS12 signing identity, stores the GitHub Actions secrets, publishes the public certificate pin and saves a verified backup of the existing local signing credentials. It does not download APKs or launch an installer. Installation is manual through FW Hub or the release page. The token is held only for the script process when entered at its prompt.
 
 Private key and password backups are kept under `~/.fw-signing/readaloud/` with private filesystem permissions. Back that folder up to private storage. Never commit or share it. Later runs reuse this identity. On another phone, if valid GitHub signing secrets already exist, the script reuses them in CI without attempting to download or replace private keys: GitHub secrets are intentionally unreadable. Partial or conflicting identities stop for recovery.
 
-`fw-app.json` is staged with a placeholder until the owner's signing setup runs. No public APK is eligible for Hub discovery until a real public signer pin and matching verified signed release both exist. The script requests the normal Hub publisher if permitted; a request is not confirmation of catalogue publication.
+Signing setup has been activated and the first signed release has been published. The normal FW Hub publisher discovers eligible signed releases. A signer pin and a matching verified signed APK are required for catalogue eligibility.
+
+
+### Save the existing signing keys only
+
+The original signing files are saved under `~/.fw-signing/readaloud/`. To export a backup without GitHub sign-in, a build, an APK download or an installer launch:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sargteapot/Fw-readaloud/main/tools/save-signing-backup.py -o "$TMPDIR/fw-readaloud-backup.py" && python3 "$TMPDIR/fw-readaloud-backup.py"
+```
+
+The helper verifies the key password and saved certificate fingerprint, then saves `FW-ReadAloud-Signing-Backup.zip` in Android Downloads when available. It requests storage access if needed and falls back to `~/FW-ReadAloud/` if Downloads is unavailable. Existing backups and original keys are preserved. The ZIP contains the private signing key and its password together for recovery; keep the archive private. No replacement key is generated, no private credentials are printed, and nothing is uploaded. GitHub secrets cannot be exported if no original local key exists.
 
 ## Build and release
 
